@@ -59,7 +59,8 @@ def validate_chain_id(chain_id):
     return chain_id in ['mantra-1', 'mantra-dukong-1']
 
 def validate_tag(tag):
-    pattern = '^v[0-9]+.[0-9]+.[0-9]+(-rc[0-9]+)?$'
+    # vX.Y.Z, vX.Y.Z-rcN, vX.Y.Z-rc.N, vX.Y.Z-preN or vX.Y.Z-pre.N
+    pattern = r'^v[0-9]+\.[0-9]+\.[0-9]+(-(rc|pre)\.?[0-9]+)?$'
     return bool(re.match(pattern, tag))
 
 def major_tag(tag, upgrade_version):
@@ -86,18 +87,19 @@ def checksums_to_binaries_json(checksums):
         if filename.endswith('.tar.gz') and filename.startswith('mantrachaind'):
             parts = filename.replace('.tar.gz', '').split('-')
             
-            # Handle both regular versions and rc versions
+            # Handle both regular versions and pre-release versions
             # mantrachaind-X.Y.Z-platform-architecture.tar.gz
             # mantrachaind-X.Y.Z-rcN-platform-architecture.tar.gz
+            # mantrachaind-X.Y.Z-pre.N-platform-architecture.tar.gz
             if len(parts) == 4:
                 # Regular version
                 _, tag, platform, arch = parts
             elif len(parts) == 5:
-                # RC version (e.g., 5.0.0-rc0)
-                _, version, rc, platform, arch = parts
-                tag = f"{version}-{rc}"
+                # Pre-release version (e.g., 5.0.0-rc0, 8.11.0-pre.1)
+                _, version, prerelease, platform, arch = parts
+                tag = f"{version}-{prerelease}"
             else:
-                print(f"Error: Expected binary name in the form: mantrachaind-X.Y.Z-platform-architecture.tar.gz or mantrachaind-X.Y.Z-rcN-platform-architecture.tar.gz, but got {filename}")
+                print(f"Error: Expected binary name in the form: mantrachaind-X.Y.Z[-rcN|-pre.N]-platform-architecture.tar.gz, but got {filename}")
                 sys.exit(1)
             
             # exclude universal binaries and windows binaries
@@ -135,7 +137,7 @@ def main():
 
     # Validate the tag format
     if tag and not validate_tag(tag):
-        print("Error: The provided tag does not follow the 'vX.Y.Z' format.")
+        print("Error: The provided tag does not follow the 'vX.Y.Z', 'vX.Y.Z-rcN' or 'vX.Y.Z-pre.N' format.")
         sys.exit(1)
         
     if not validate_chain_id(args.chain_id):
