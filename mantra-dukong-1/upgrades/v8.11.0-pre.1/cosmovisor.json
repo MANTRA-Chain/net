@@ -1,0 +1,6 @@
+{
+  "binaries": {
+    "linux/amd64": "https://github.com/MANTRA-Chain/mantrachain/releases/download/v8.11.0-pre.1/mantrachaind-8.11.0-pre.1-linux-amd64.tar.gz?checksum=sha256:aa99f1efd8745d725d4ce619408684b7185a7acbecd5a1cefe5b692d572b591e",
+    "linux/arm64": "https://github.com/MANTRA-Chain/mantrachain/releases/download/v8.11.0-pre.1/mantrachaind-8.11.0-pre.1-linux-arm64.tar.gz?checksum=sha256:71e8889fd78be9ebca94b7f47410aad52b5e90d10b0262dc2d842ee626195ce8"
+  }
+}
